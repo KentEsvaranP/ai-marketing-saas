@@ -3,7 +3,7 @@ import { executeRun } from "@/agents/runner";
 import { log } from "@/lib/logger";
 
 export const runtime = "nodejs";
-export const maxDuration = 800;
+export const maxDuration = 300;
 
 /** Queue worker (Layer 6). Only QStash-signed requests are accepted (Layer 2). */
 export async function POST(req: Request) {

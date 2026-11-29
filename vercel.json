@@ -3,7 +3,7 @@
   "regions": ["bom1"],
   "functions": {
     "src/app/api/agents/[agent]/run/route.ts": { "maxDuration": 300 },
-    "src/app/api/worker/run/route.ts": { "maxDuration": 800 },
+    "src/app/api/worker/run/route.ts": { "maxDuration": 300 },
     "src/app/api/campaigns/route.ts": { "maxDuration": 60 }
   }
 }
