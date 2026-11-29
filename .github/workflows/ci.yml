@@ -1,0 +1,60 @@
+# Layer 7: every PR runs secret scanning, lint, typecheck, unit tests, build and prompt evals.
+# Protect `main` in GitHub settings: require a PR + passing "check" job before merge.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+  prompt-evals:
+    # Runs only when prompts or agents change, to save tokens.
+    runs-on: ubuntu-latest
+    needs: check
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            prompts:
+              - 'src/agents/**'
+              - 'evals/**'
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.prompts == 'true'
+        with:
+          node-version: 20
+      - name: Prompt evals
+        if: steps.changes.outputs.prompts == 'true'
+        run: npx promptfoo@latest eval --config evals/promptfooconfig.yaml
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}

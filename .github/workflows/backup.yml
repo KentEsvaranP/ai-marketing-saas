@@ -1,0 +1,25 @@
+# Layer 13: nightly off-site Postgres backup to Cloudflare R2 (outside the main provider).
+# Restore drill: see docs/RUNBOOK.md, run quarterly and time it against the RTO.
+name: Nightly DB backup
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Postgres client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Dump database
+        run: pg_dump "$DATABASE_URL" -Fc -f "backup_$(date +%F).dump"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_DIRECT_URL }}
+      - name: Upload to Cloudflare R2
+        run: aws s3 cp "backup_$(date +%F).dump" "s3://marketpilot-db-backups/" --endpoint-url "$R2_ENDPOINT"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

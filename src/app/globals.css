@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-500: #4f6bff;
+  --color-brand-600: #3b54e6;
+  --color-brand-700: #2f43b8;
+  --color-ink: #0f172a;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-slate-50 text-ink antialiased; }
+
+/* Readable AI output (Layer 1: render model output as sanitised Markdown, never raw HTML) */
+.prose-ai { @apply text-[15px] leading-7 text-slate-800 break-words; }
+.prose-ai h1 { @apply text-2xl font-semibold mt-6 mb-3; }
+.prose-ai h2 { @apply text-xl font-semibold mt-6 mb-2; }
+.prose-ai h3 { @apply text-lg font-semibold mt-5 mb-2; }
+.prose-ai p { @apply my-3; }
+.prose-ai ul { @apply list-disc pl-6 my-3; }
+.prose-ai ol { @apply list-decimal pl-6 my-3; }
+.prose-ai a { @apply text-brand-600 underline underline-offset-2; }
+.prose-ai code { @apply rounded bg-slate-100 px-1 py-0.5 text-[13px]; }
+.prose-ai pre { @apply overflow-x-auto rounded-lg bg-slate-900 p-4 text-slate-100 text-[13px]; }
+.prose-ai blockquote { @apply border-l-4 border-slate-300 pl-4 text-slate-600; }
+.prose-ai hr { @apply my-6 border-slate-200; }
+/* Tables scroll sideways on phones instead of breaking the layout */
+.prose-ai table { @apply block w-full overflow-x-auto text-sm my-4 border-collapse; }
+.prose-ai th { @apply bg-slate-100 text-left font-semibold px-3 py-2 border border-slate-200 whitespace-nowrap; }
+.prose-ai td { @apply px-3 py-2 border border-slate-200 align-top; }
+
+/* Reusable component utilities (Tailwind v4 @utility). Buttons are >=44px tall for touch. */
+@utility card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+@utility btn-ghost { @apply btn border border-slate-200 bg-white hover:bg-slate-50; }
+/* 16px on phones stops iOS from zooming into inputs */
+@utility input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-[16px] outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:text-sm; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+@utility badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
