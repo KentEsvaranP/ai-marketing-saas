@@ -26,7 +26,7 @@ const NAV = [
  * Responsive app shell (Layer 1): fixed sidebar on desktop (lg+), slide-in drawer
  * on phones and tablets, bottom-safe padding for notched devices.
  */
-export function Shell({ email, workspaces, children }: { email: string; workspaces: Workspace[]; children: React.ReactNode }) {
+export function Shell({ email, workspaces, guest, children }: { email: string; workspaces: Workspace[]; guest: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -119,6 +119,11 @@ export function Shell({ email, workspaces, children }: { email: string; workspac
           </aside>
         </div>
       )}
+  {guest && (
+    <div className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+      You're viewing a guest preview. <a href="/login" className="underline">Create a free account</a> to run agents.
+    </div>
+  )}      
 
       <main className="mx-auto max-w-6xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:py-8">{children}</main>
     </div>
