@@ -7,21 +7,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000")
 };
 
-// Layer 1: responsive on every device; respects notches and safe areas.
+// Layer 1: responsive on every device; respects notches and safe areas; dark browser chrome.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#3b54e6"
+  themeColor: "#050920",
+  colorScheme: "dark"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // <html lang="en">
-    //   <body className="min-h-dvh">{children}</body>
-    // </html>
-  <html lang="en" suppressHydrationWarning>
-    <body className="min-h-dvh" suppressHydrationWarning>{children}</body>
-  </html>    
+    // suppressHydrationWarning: browser extensions (ColorZilla, Grammarly) add attributes to these tags
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-dvh" suppressHydrationWarning>{children}</body>
+    </html>
   );
 }

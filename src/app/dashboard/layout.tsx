@@ -16,5 +16,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     return { id: o.org_id as string, role: o.role as string, name: org?.name ?? "Workspace", plan: org?.plan ?? "free" };
   });
 
-  return <Shell email={user.email ?? ""} guest={user.is_anonymous ?? false} workspaces={workspaces}>{children}</Shell>;
+  return (
+    <Shell email={user.email ?? ""} workspaces={workspaces} guest={user.is_anonymous ?? false}>
+      {children}
+    </Shell>
+  );
 }
