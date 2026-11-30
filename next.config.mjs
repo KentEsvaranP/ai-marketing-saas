@@ -29,10 +29,16 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/_next/static/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
-      }
+      // Only in production: dev chunk filenames are not content-hashed, so an immutable
+      // cache makes the browser keep serving stale code (e.g. an old login page).
+      ...(isDev
+        ? []
+        : [
+            {
+              source: "/_next/static/:path*",
+              headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
+            }
+          ])
     ];
   }
 };
