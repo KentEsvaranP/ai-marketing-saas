@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/keepalive", "schedule": "15 3 */3 * *" }],
+  "crons": [{ "path": "/api/cron/keepalive", "schedule": "30 0 */3 * *" }],
   "functions": {
     "src/app/api/agents/[agent]/run/route.ts": { "maxDuration": 300 },
     "src/app/api/worker/run/route.ts": { "maxDuration": 300 },
