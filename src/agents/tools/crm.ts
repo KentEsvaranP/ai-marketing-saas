@@ -50,6 +50,13 @@ export const hubspotSearchContacts: ToolDef<{ query?: string; lifecycle_stage?: 
 };
 
 /** Lead Gen Agent: company enrichment with permitted business data only (Apollo org enrich). */
+/** Fields we read from Apollo's organization enrichment response. */
+interface ApolloOrganization {
+  name?: string; industry?: string; estimated_num_employees?: number;
+  city?: string; country?: string; founded_year?: number; short_description?: string;
+  linkedin_url?: string; technology_names?: string[];
+}
+
 export const enrichCompany: ToolDef<{ domain: string }> = {
   name: "enrich_company",
   description: "Enrich a company by its domain with firmographics (industry, size, location, description, tech, LinkedIn). Business data only; no personal data about individuals.",
@@ -60,11 +67,11 @@ export const enrichCompany: ToolDef<{ domain: string }> = {
     if (!key) return notConnected("Company enrichment (Apollo)");
     const domain = str(a.domain, 200).replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) throw new ToolError("Invalid domain");
-    const j = await fetchJson<{ organization?: Record<string, any> }>(
+    const j = await fetchJson<{ organization?: ApolloOrganization }>(
       `https://api.apollo.io/api/v1/organizations/enrich?domain=${encodeURIComponent(domain)}`,
       { headers: { "x-api-key": key, Accept: "application/json" } }
     );
-    const o = j.organization ?? {};
+    const o: ApolloOrganization = j.organization ?? {};
     return {
       ok: true,
       company: {

@@ -9,9 +9,13 @@ import { sendEmailCampaign } from "./email";
 import { enrichCompany, hubspotSearchContacts, saveLead } from "./crm";
 import { scheduleContent, scheduleSocialPost, triggerWorkflow } from "./automation";
 import { checkCompliance } from "./compliance";
+import { aiVisibilityCheck } from "./geo";
+
+/** A tool with any argument type; callers validate input and pass it `as never`. */
+export type AnyToolDef = ToolDef<never>;
 
 /** Central tool catalogue. Agents may only use the tools in their own allow-list (Layer 8). */
-export const TOOLS: Record<string, ToolDef<any>> = Object.fromEntries(
+export const TOOLS: Record<string, AnyToolDef> = Object.fromEntries(
   [
     webSearch, fetchWebpage, searchBrandKnowledge,
     gscSearchAnalytics, ga4RunReport,
@@ -20,11 +24,12 @@ export const TOOLS: Record<string, ToolDef<any>> = Object.fromEntries(
     sendEmailCampaign,
     hubspotSearchContacts, enrichCompany, saveLead,
     triggerWorkflow, scheduleSocialPost, scheduleContent,
-    checkCompliance
+    checkCompliance,
+    aiVisibilityCheck
   ].map((t) => [t.name, t])
 );
 
-export function toolsFor(names: string[]): ToolDef<any>[] {
+export function toolsFor(names: string[]): AnyToolDef[] {
   return names.map((n) => {
     const t = TOOLS[n];
     if (!t) throw new Error(`Unknown tool in agent allow-list: ${n}`);

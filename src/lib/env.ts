@@ -50,5 +50,13 @@ export const env = {
   googleClientSecret: () => read("GOOGLE_CLIENT_SECRET", false),
   googleAdsDevToken: () => read("GOOGLE_ADS_DEVELOPER_TOKEN", false),
   googleAdsVersion: () => read("GOOGLE_ADS_API_VERSION", false) || "v21",
-  metaGraphVersion: () => read("META_GRAPH_API_VERSION", false) || "v23.0"
+  metaGraphVersion: () => read("META_GRAPH_API_VERSION", false) || "v23.0",
+
+  // GEO agent: optional extra AI engines to test brand visibility in
+  openaiKey: () => read("OPENAI_API_KEY", false),
+  openaiGeoModel: () => read("OPENAI_GEO_MODEL", false) || "gpt-4o-mini",
+  geminiKey: () => read("GEMINI_API_KEY", false),
+  geminiGeoModel: () => read("GEMINI_GEO_MODEL", false) || "gemini-2.5-flash",
+  perplexityKey: () => read("PERPLEXITY_API_KEY", false),
+  perplexityGeoModel: () => read("PERPLEXITY_GEO_MODEL", false) || "sonar"
 };

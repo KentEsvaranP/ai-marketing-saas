@@ -21,6 +21,16 @@ async function googleAdsHeaders(orgId: string) {
 }
 
 /** Paid Advertising & Analytics Agents: Google Ads campaign performance via GAQL. */
+/** Subset of a Google Ads searchStream row we read (numeric fields arrive as strings). */
+interface GoogleAdsRow {
+  campaign?: { id?: string; name?: string; status?: string; campaignBudget?: string };
+  campaignBudget?: { amountMicros?: string | number };
+  metrics?: {
+    impressions?: string | number; clicks?: string | number; costMicros?: string | number;
+    conversions?: string | number; conversionsValue?: string | number;
+  };
+}
+
 export const googleAdsPerformance: ToolDef<{ days?: number }> = {
   name: "google_ads_campaign_performance",
   description: "Google Ads campaign metrics for the last N days: impressions, clicks, cost (INR), conversions, conversion value, daily budget and budget resource name.",
@@ -34,7 +44,7 @@ export const googleAdsPerformance: ToolDef<{ days?: number }> = {
       campaign_budget.amount_micros, metrics.impressions, metrics.clicks, metrics.cost_micros,
       metrics.conversions, metrics.conversions_value
       FROM campaign WHERE segments.date BETWEEN '${start}' AND '${end}' AND campaign.status != 'REMOVED'`;
-    const chunks = await fetchJson<{ results?: Record<string, any>[] }[]>(`${g.base}/googleAds:searchStream`, {
+    const chunks = await fetchJson<{ results?: GoogleAdsRow[] }[]>(`${g.base}/googleAds:searchStream`, {
       method: "POST", headers: g.headers, body: JSON.stringify({ query })
     });
     const rows = chunks.flatMap((c) => c.results ?? []).map((r) => {
@@ -72,7 +82,7 @@ export const metaAdsInsights: ToolDef<{ days?: number; level?: "campaign" | "ads
       time_range: JSON.stringify({ since: start, until: end }),
       limit: "100"
     });
-    const j = await fetchJson<{ data: Record<string, any>[] }>(
+    const j = await fetchJson<{ data: Record<string, unknown>[] }>(
       `https://graph.facebook.com/${env.metaGraphVersion()}/act_${account}/insights?${params}`,
       { headers: { Authorization: `Bearer ${integ.secret.accessToken}` } }
     );

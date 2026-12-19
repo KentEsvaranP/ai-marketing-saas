@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import {
-  BadgeCheck, Bot, BrainCircuit, ChartNoAxesCombined, CreditCard, FileText, LayoutDashboard, ListChecks, LogOut,
+  BadgeCheck, Bot, BrainCircuit, Radar, ChartNoAxesCombined, CreditCard, FileText, LayoutDashboard, ListChecks, LogOut,
   Menu, Rocket, Settings, Sparkles, Users, Workflow, X
 } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/dashboard/agents/analytics", label: "Analytics", icon: ChartNoAxesCombined },
   { href: "/dashboard/campaigns", label: "Campaigns", icon: Rocket },
   { href: "/dashboard/agents/automation", label: "Automation", icon: Workflow },
+  { href: "/dashboard/agents/geo", label: "AI Search (GEO)", icon: Radar },
   { href: "/dashboard/agents", label: "AI Agents", icon: Bot, exact: true },
   { href: "/dashboard/content", label: "Content AI", icon: FileText },
   { href: "/dashboard/leads", label: "Leads", icon: Users },
@@ -58,7 +59,7 @@ export function Shell({ email, workspaces, guest = false, children }: {
     if (href === "/dashboard") return pathname === href;
     if (exact) {
       // "AI Agents" stays lit on any agent page except the two with their own menu item
-      return pathname === href || (pathname.startsWith(href + "/") && !/\/(analytics|automation)$/.test(pathname));
+      return pathname === href || (pathname.startsWith(href + "/") && !/\/(analytics|automation|geo)$/.test(pathname));
     }
     return pathname === href || pathname.startsWith(href + "/");
   };

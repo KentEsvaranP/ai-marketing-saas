@@ -138,6 +138,18 @@ export const AGENT_CATALOG: AgentCard[] = [
       brief("Paste the copy to review, or describe what to audit"),
       { name: "kind", label: "Content type", type: "select", options: ["blog", "landing_page", "ad_copy", "social_post", "email", "other"] }
     ]
+  },
+  {
+    id: "geo", number: 13, name: "AI Search Visibility Agent", icon: "Radar",
+    tagline: "Checks whether ChatGPT, Gemini, Claude & Perplexity recommend you, and fixes the gaps",
+    responsibilities: ["Track brand mentions in AI answers", "Measure share of voice vs competitors", "Find the sources AI cites", "Plan content to get recommended"],
+    exampleTools: ["Claude, ChatGPT, Gemini, Perplexity APIs", "web extraction"],
+    inputFields: [
+      brief("e.g. Do AI assistants recommend us when people ask for the best dental clinic software in Chennai?"),
+      { name: "competitors", label: "Competitors (name or name | domain, one per line)", type: "textarea", maxLength: 1000, placeholder: "Practo | practo.com\nClinicia" },
+      { name: "questions", label: "Buyer questions to test (optional, one per line)", type: "textarea", maxLength: 2000, placeholder: "Best clinic management software in India?\nPracto alternatives for small clinics" },
+      { name: "region", label: "Market / region", type: "text", maxLength: 100, placeholder: "e.g. Chennai, India" }
+    ]
   }
 ];
 

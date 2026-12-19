@@ -93,7 +93,7 @@ async function magicLink(e: React.FormEvent) {
         {busy ? "Opening preview…" : "Take a look as a guest"}
       </button>
 
-      {state === "error" && <p className="mt-3 text-sm text-red-600">Sign-in failed. Please try again.</p>}
+      {state === "error" && <p className="mt-3 text-sm text-red-600">{errorMsg ?? "Sign-in failed. Please try again."}</p>}
     </div>
   );
 }

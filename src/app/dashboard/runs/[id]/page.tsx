@@ -8,7 +8,7 @@ import { Markdown } from "@/components/Markdown";
 import { Empty, ErrorNote, StatusBadge, inr, when } from "@/components/ui";
 
 interface Run { id: string; agent_id: string; status: string; output: string | null; error: string | null; input: Record<string, string>; tokens_in: number; tokens_out: number; cost_inr: number; model: string | null; prompt_version: string | null; created_at: string }
-interface Evt { id: number; type: string; payload: Record<string, any> }
+interface Evt { id: number; type: string; payload: { tool?: string } & Record<string, unknown> }
 interface Approval { id: string; summary: string; status: string }
 
 /** Run detail with live progress via Supabase Realtime (works for queued/background runs). */

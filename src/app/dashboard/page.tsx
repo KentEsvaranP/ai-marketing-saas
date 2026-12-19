@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDownRight, ArrowUpRight, BadgeCheck, BarChart3, BrainCircuit, ChevronRight, CircleDollarSign, Mail, Megaphone,
-  PieChart, PlugZap, Rocket, Search, Send, ShieldCheck, Target, Users, Zap
+  PieChart, PlugZap, Radar, Rocket, Search, Send, ShieldCheck, Target, Users, Zap
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { agentCard } from "@/agents/catalog";
@@ -24,6 +24,7 @@ interface Dashboard {
   pendingApprovals: number;
   hasBrand: boolean;
   recentRuns: { id: string; agent_id: string; status: string; created_at: string }[];
+  geo: { visibilityPct: number; previousPct: number | null; answers: number; checkedAt: string; runId: string } | null;
   plan: string;
   usage: { used: number; limit: number };
 }
@@ -198,6 +199,38 @@ export default function Overview() {
 
         {/* ---------- Right column ---------- */}
         <div className="min-w-0 space-y-5">
+          <section className="card card-glow p-5">
+            <SectionTitle href={d.geo ? `/dashboard/runs/${d.geo.runId}` : undefined}>AI search visibility</SectionTitle>
+            {d.geo ? (
+              <div className="flex items-center gap-4">
+                <Donut
+                  size={110}
+                  segments={[
+                    { label: "Recommended", value: d.geo.visibilityPct, color: "#22d3ee" },
+                    { label: "Not mentioned", value: 100 - d.geo.visibilityPct, color: "#222d63" }
+                  ]}
+                  center={`${d.geo.visibilityPct}%`}
+                  sub="of AI answers"
+                />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="text-slate-800">AI assistants mentioned your brand in <b className="text-ink">{d.geo.visibilityPct}%</b> of {d.geo.answers} answers.</p>
+                  {d.geo.previousPct !== null && (
+                    <p className="mt-1"><Change v={d.geo.visibilityPct - d.geo.previousPct} /> <span className="text-xs text-slate-500">points vs previous check</span></p>
+                  )}
+                  <Link href="/dashboard/agents/geo" className="btn-ghost mt-3 py-1.5">Run new check</Link>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ background: "linear-gradient(135deg,#0e7490,#22d3ee)" }}><Radar size={20} /></span>
+                <div className="text-sm">
+                  <p className="text-slate-800">Do ChatGPT, Gemini and Perplexity recommend you, or your competitors?</p>
+                  <Link href="/dashboard/agents/geo" className="btn-primary mt-3 py-1.5">Check my AI visibility</Link>
+                </div>
+              </div>
+            )}
+          </section>
+
           <section className="card p-5">
             <SectionTitle href={d.connected.googleAds || d.connected.metaAds ? "/dashboard/agents/ads" : undefined}>Top campaigns</SectionTitle>
             {d.campaigns.length === 0 ? (

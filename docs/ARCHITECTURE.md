@@ -14,7 +14,7 @@ Browser (Next.js, responsive)          ──►  Our API routes (Next.js, Node 
    usage ledger           caches            agent jobs         model, caching      HubSpot, Resend, n8n…
 ```
 
-## The 12 agents
+## The 13 agents
 
 | # | Agent | Tools it may call (allow-list) | Risky actions (need approval) |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Browser (Next.js, responsive)          ──►  Our API routes (Next.js, Node 
 | 10 | Analytics | GA4, Search Console, Google Ads, Meta | – |
 | 11 | Marketing Automation | list/schedule content | trigger n8n workflow, schedule post |
 | 12 | Compliance & Quality | rules engine, brand knowledge | – (also auto-reviews agents 5, 6, 8) |
+| 13 | AI Search Visibility (GEO) | AI visibility check (Claude + optional ChatGPT/Gemini/Perplexity), web search, page fetch, brand knowledge, save content | – (results stored in `geo_checks` for trends) |
 
 * Public card (names, form fields): `src/agents/catalog.ts`. Private prompt + allow-list + limits: `src/agents/definitions.ts` (server-only).
 * Shared guardrails (prompt injection, no invented facts, privacy, ASCI, approvals): `src/agents/prompts/guardrails.ts`.

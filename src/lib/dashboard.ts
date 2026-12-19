@@ -157,5 +157,35 @@ export async function dashboardExtras(orgId: string) {
     db.from("brand_profiles").select("brand_name").eq("org_id", orgId).maybeSingle(),
     db.from("agent_runs").select("id, agent_id, status, created_at").eq("org_id", orgId).order("created_at", { ascending: false }).limit(5)
   ]);
-  return { pendingApprovals: pendingApprovals ?? 0, hasBrand: !!brand?.brand_name, recentRuns: recentRuns ?? [] };
+  return { pendingApprovals: pendingApprovals ?? 0, hasBrand: !!brand?.brand_name, recentRuns: recentRuns ?? [], geo: await geoSummary(orgId) };
+}
+
+/** Latest AI-visibility score vs the previous check, from geo_checks (GEO agent runs). */
+async function geoSummary(orgId: string) {
+  const { data } = await adminClient()
+    .from("geo_checks")
+    .select("run_id, brand_mentioned, created_at")
+    .eq("org_id", orgId)
+    .order("created_at", { ascending: false })
+    .limit(400);
+  if (!data?.length) return null;
+  const runs: { runId: string; at: string; total: number; hits: number }[] = [];
+  for (const r of data) {
+    let g = runs.find((x) => x.runId === r.run_id);
+    if (!g) {
+      if (runs.length === 2) break;
+      g = { runId: r.run_id, at: r.created_at, total: 0, hits: 0 };
+      runs.push(g);
+    }
+    g.total++;
+    if (r.brand_mentioned) g.hits++;
+  }
+  const score = (g: { total: number; hits: number }) => Math.round((g.hits / Math.max(1, g.total)) * 100);
+  return {
+    visibilityPct: score(runs[0]),
+    previousPct: runs[1] ? score(runs[1]) : null,
+    answers: runs[0].total,
+    checkedAt: runs[0].at,
+    runId: runs[0].runId
+  };
 }

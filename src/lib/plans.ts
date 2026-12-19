@@ -7,7 +7,7 @@ export type Plan = "free" | "pro" | "agency";
 
 export type AgentId =
   | "strategy" | "research" | "competitor" | "seo" | "content" | "social"
-  | "ads" | "email" | "leads" | "analytics" | "automation" | "compliance";
+  | "ads" | "email" | "leads" | "analytics" | "automation" | "compliance" | "geo";
 
 export interface PlanLimits {
   label: string;

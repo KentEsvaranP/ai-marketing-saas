@@ -29,7 +29,16 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-export interface StreamEvent { type: string; payload: Record<string, any> }
+/** Events sent over the agent SSE stream (see RunEventType in src/agents/events.ts). */
+export type StreamEvent =
+  | { type: "run" | "done"; payload: { runId: string } }
+  | { type: "text"; payload: { delta: string } }
+  | { type: "status"; payload: { status: string } }
+  | { type: "tool_call"; payload: { id: string; tool: string } }
+  | { type: "tool_result"; payload: { id: string; ok: boolean } }
+  | { type: "approval"; payload: { approvalId: string; tool: string; summary: string } }
+  | { type: "error"; payload: { message: string } }
+  | { type: "usage"; payload: Record<string, unknown> };
 
 /** Reads our Server-Sent Events stream and calls onEvent for each event (Layer 1 streaming UI). */
 export async function streamAgent(agent: string, input: Record<string, string>, onEvent: (e: StreamEvent) => void, signal?: AbortSignal) {
